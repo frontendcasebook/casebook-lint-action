@@ -1,0 +1,55 @@
+name: Test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - id: fixtures
+        name: Two planted faults are found
+        uses: ./
+        with:
+          paths: test/fixtures
+          changed-only: 'false'
+          fail-on-findings: 'false'
+      - id: fails
+        name: A finding fails the step by default
+        uses: ./
+        continue-on-error: true
+        with:
+          paths: test/fixtures/src/app.css
+          changed-only: 'false'
+      - id: clean
+        name: Clean code passes
+        uses: ./
+        with:
+          paths: run.mjs
+          changed-only: 'false'
+      - id: changed
+        name: Changed files on this pull request
+        if: github.event_name == 'pull_request'
+        uses: ./
+        with:
+          fail-on-findings: 'false'
+      - name: Check the results
+        env:
+          FIXTURES: ${{ steps.fixtures.outputs.findings }}
+          FAILS: ${{ steps.fails.outcome }}
+          FAILS_FINDINGS: ${{ steps.fails.outputs.findings }}
+          CLEAN: ${{ steps.clean.outputs.findings }}
+          CHANGED: ${{ steps.changed.outputs.findings }}
+        run: |
+          echo "fixtures=$FIXTURES fails=$FAILS/$FAILS_FINDINGS clean=$CLEAN changed=${CHANGED:-not a pull request}"
+          test "$FIXTURES" = 2
+          test "$FAILS" = failure
+          test "$FAILS_FINDINGS" = 1
+          test "$CLEAN" = 0

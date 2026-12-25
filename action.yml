@@ -1,0 +1,44 @@
+name: Frontend Casebook Lint
+description: Check the JavaScript, JSX and CSS a pull request changes for faults the Frontend Casebook documents, as annotations that link each case.
+author: Animesh Pandey
+branding:
+  icon: book-open
+  color: orange
+inputs:
+  paths:
+    description: Folders or files to check, separated by spaces or commas. On a pull request only changed files inside them are checked. Defaults to the whole repository.
+    default: ''
+  changed-only:
+    description: On a pull request, check only the files it changes. Set to false to check every file under paths.
+    default: 'true'
+  fail-on-findings:
+    description: Fail the step when there is a finding. Set to false to only annotate.
+    default: 'true'
+  version:
+    description: Version of @frontendcasebook/eslint-plugin to run.
+    default: '0.1'
+  token:
+    description: Token used to list a pull request's files. The job's own token is enough.
+    default: ${{ github.token }}
+outputs:
+  findings:
+    description: Number of findings.
+    value: ${{ steps.lint.outputs.findings }}
+runs:
+  using: composite
+  steps:
+    - name: Install the Casebook rules
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: npm install --no-audit --no-fund --loglevel=error --prefix "$RUNNER_TEMP/casebook-lint" "@frontendcasebook/eslint-plugin@$VERSION" eslint stylelint
+    - id: lint
+      name: Run casebook-lint
+      shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_CHANGED_ONLY: ${{ inputs.changed-only }}
+        INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        CASEBOOK_LINT_BIN: ${{ runner.temp }}/casebook-lint/node_modules/@frontendcasebook/eslint-plugin/bin/casebook-lint.js
+      run: node "$GITHUB_ACTION_PATH/run.mjs"
