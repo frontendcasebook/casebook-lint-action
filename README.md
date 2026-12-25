@@ -2,6 +2,10 @@
 
 A GitHub Action that checks the JavaScript, JSX and CSS a pull request changes for faults [The Frontend Casebook](https://frontendcasebook.com/) documents. Each finding appears on the changed line, with a link to the case that shows the bug and its fix.
 
+![A casebook-lint warning on line 2 of a changed JSX file: a token stored in localStorage, with the link to the Frontend Casebook case on single-page app sessions](docs/annotation.png)
+
+A finding on [this repository's first pull request](https://github.com/frontendcasebook/casebook-lint-action/pull/1/files), which ran the action on its own test files.
+
 It runs [`casebook-lint`](https://www.npmjs.com/package/@frontendcasebook/eslint-plugin) from `@frontendcasebook/eslint-plugin`: ESLint and Stylelint rules for tokens kept in `localStorage`, HTML built from data, list items keyed by index, images without dimensions, `postMessage` listeners that skip the origin check, effects that fetch without cleanup, non-passive touch listeners, unmemoized context values, `outline: none` with no focus style, and `100vh` on mobile. Your own ESLint and Stylelint setup is not used or changed.
 
 ## Usage
